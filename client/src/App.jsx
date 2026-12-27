@@ -8,6 +8,7 @@ import { GuestRoute } from './routes/GuestRoute.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
+import { HistoryPage } from './pages/HistoryPage.jsx';
 
 function PagePlaceholder({ title }) {
   return (
@@ -34,7 +35,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/history" element={<PagePlaceholder title="Reading history" />} />
+              <Route path="/history" element={<HistoryPage />} />
               <Route path="/reports" element={<PagePlaceholder title="Reports" />} />
             </Route>
           </Route>
