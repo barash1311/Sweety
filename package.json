@@ -1,0 +1,36 @@
+{
+  "name": "sweety",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweety - Personal Blood Glucose Tracker",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=server & npm run dev --workspace=client",
+    "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run dev --workspace=client",
+    "build": "npm run build --workspace=client",
+    "lint": "eslint .",
+    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.{js,jsx}\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"server/prisma/**/*.js\"",
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.{js,jsx}\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"server/prisma/**/*.js\"",
+    "test": "npm run test:server && npm run test:client",
+    "test:server": "npm test --workspace=server",
+    "test:client": "npm test --workspace=client",
+    "db:migrate": "npm run db:migrate --workspace=server",
+    "db:seed": "npm run db:seed --workspace=server"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}
