@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   History,
   BarChart3,
+  Users,
   LogOut,
   Menu,
   X,
@@ -11,17 +12,21 @@ import {
 import { BrandLogo } from '../components/common/BrandLogo.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
-const NAV_ITEMS = [
+const PATIENT_NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/history', label: 'Reading history', icon: History },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
 ];
+
+const DOCTOR_NAV_ITEMS = [{ to: '/doctor', label: 'Assigned patients', icon: Users }];
 
 export function AppLayout() {
   const { user, logout, isLoggingOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = user?.role === 'DOCTOR' ? DOCTOR_NAV_ITEMS : PATIENT_NAV_ITEMS;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -48,8 +53,8 @@ export function AppLayout() {
         </div>
 
         <nav className="flex-1 space-y-1 p-4" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={navLinkClass}>
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === '/doctor'} className={navLinkClass}>
               <Icon className="h-4 w-4 shrink-0" />
               <span>{label}</span>
             </NavLink>
@@ -115,10 +120,11 @@ export function AppLayout() {
               </button>
             </div>
             <nav className="flex-1 space-y-1 p-4" aria-label="Mobile navigation">
-              {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+              {navItems.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
+                  end={to === '/doctor'}
                   onClick={() => setMobileOpen(false)}
                   className={navLinkClass}
                 >

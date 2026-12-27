@@ -52,9 +52,15 @@ function CustomTooltip({ active, payload }) {
   );
 }
 
-export function MonthlyTrendChart({ month, onMonthChange, title = 'Monthly glucose trends' }) {
+export function MonthlyTrendChart({
+  month,
+  onMonthChange,
+  title = 'Monthly glucose trends',
+  externalQuery = null,
+}) {
   const currentMonth = getCurrentMonthString();
-  const query = useTrends(month);
+  const internalQuery = useTrends(externalQuery ? null : month);
+  const query = externalQuery || internalQuery;
   const data = query.data;
   const hasReadings = Boolean(data?.totalReadings && data.totalReadings > 0);
 

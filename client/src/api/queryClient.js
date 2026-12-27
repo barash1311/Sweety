@@ -25,4 +25,7 @@ export const queryKeys = {
   reportsSummary: (date) => ['reports', 'summary', date],
   trends: ['trends'],
   trendsMonth: (month) => ['trends', 'month', month],
+  doctorPatients: ['doctor', 'patients'],
+  doctorPatientReports: (patientId, date) => ['doctor', 'patient', patientId, 'reports', date],
+  doctorPatientTrends: (patientId, month) => ['doctor', 'patient', patientId, 'trends', month],
 };

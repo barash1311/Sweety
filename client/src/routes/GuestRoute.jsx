@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { Spinner } from '../components/common/Spinner.jsx';
 
 export function GuestRoute() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -14,7 +14,7 @@ export function GuestRoute() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={user?.role === 'DOCTOR' ? '/doctor' : '/dashboard'} replace />;
   }
 
   return <Outlet />;

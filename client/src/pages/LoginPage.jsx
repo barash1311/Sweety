@@ -30,8 +30,17 @@ export function LoginPage() {
   const onSubmit = async (values) => {
     setServerError('');
     try {
-      await login(values);
-      const destination = location.state?.from?.pathname || '/dashboard';
+      const signedInUser = await login(values);
+      const fallback = signedInUser?.role === 'DOCTOR' ? '/doctor' : '/dashboard';
+      const requested = location.state?.from?.pathname;
+      const destination =
+        signedInUser?.role === 'DOCTOR'
+          ? requested?.startsWith('/doctor')
+            ? requested
+            : '/doctor'
+          : requested && !requested.startsWith('/doctor')
+            ? requested
+            : fallback;
       navigate(destination, { replace: true });
     } catch (err) {
       setServerError(err.message || 'Unable to sign in. Please try again.');
