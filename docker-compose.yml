@@ -32,6 +32,7 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
       APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - '5000:5000'
     healthcheck:

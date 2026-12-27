@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 COPY server/package.json ./server/package.json
 COPY client/package.json ./client/package.json
 
-RUN npm ci --omit=dev --workspace=server
+RUN npm ci --workspace=server
 
 COPY server/prisma ./server/prisma
 COPY server/src ./server/src
@@ -17,4 +17,4 @@ WORKDIR /app/server
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node src/server.js"]
+CMD ["sh", "-c", "./../node_modules/.bin/prisma migrate deploy && node src/server.js"]

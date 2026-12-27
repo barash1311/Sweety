@@ -44,7 +44,7 @@ export function getAuthCookieOptions() {
   return {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.isProduction,
+    secure: env.cookieSecure,
     path: '/',
     maxAge: parseMaxAgeMs(env.JWT_EXPIRES_IN),
   };
@@ -55,7 +55,7 @@ export function getClearAuthCookieOptions() {
   return {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.isProduction,
+    secure: env.cookieSecure,
     path: '/',
   };
 }

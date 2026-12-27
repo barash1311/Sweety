@@ -10,6 +10,9 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().min(1).default('7d'),
   CLIENT_ORIGIN: z.string().min(1).default('http://localhost:5173'),
   APP_TIMEZONE: z.string().min(1).default('Asia/Kolkata'),
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .optional(),
 });
 
 export function validateTimezone(tz) {
@@ -38,11 +41,18 @@ export function loadEnv(source = process.env) {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  const isProduction = parsed.data.NODE_ENV === 'production';
+  const cookieSecure =
+    parsed.data.COOKIE_SECURE !== undefined
+      ? parsed.data.COOKIE_SECURE === 'true'
+      : isProduction;
+
   return {
     ...parsed.data,
     allowedOrigins,
-    isProduction: parsed.data.NODE_ENV === 'production',
+    isProduction,
     isTest: parsed.data.NODE_ENV === 'test',
+    cookieSecure,
   };
 }
 
