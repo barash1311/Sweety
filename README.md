@@ -8,6 +8,26 @@ Sweety allows users to securely record up to four blood glucose readings per cal
 
 ---
 
+## Screenshots
+
+| Login | Dashboard |
+| --- | --- |
+| ![Login screen](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+
+| Add Reading | Validation Error |
+| --- | --- |
+| ![Add reading modal](docs/screenshots/03-add-reading.png) | ![Validation error](docs/screenshots/04-validation.png) |
+
+| Reading History | Reports |
+| --- | --- |
+| ![Reading history](docs/screenshots/05-reading-history.png) | ![Reports](docs/screenshots/06-reports.png) |
+
+| Monthly Trends | Mobile Dashboard (375px) |
+| --- | --- |
+| ![Monthly trends chart](docs/screenshots/07-monthly-trends.png) | ![Mobile dashboard](docs/screenshots/08-mobile-dashboard.png) |
+
+---
+
 ## Features
 
 - **Secure authentication:** Register, log in, log out, and restore sessions using bcrypt-hashed passwords and HTTP-only SameSite JWT cookies.
@@ -144,6 +164,7 @@ Key environment variables:
 | `JWT_EXPIRES_IN` | JWT expiration duration | `7d` |
 | `CLIENT_ORIGIN` | Allowed frontend origin(s) for CORS & CSRF checks | `http://localhost:5173` |
 | `APP_TIMEZONE` | IANA timezone for "today" and future-date checks | `Asia/Kolkata` |
+| `COOKIE_SECURE` | Set `false` for plain-HTTP local Docker; defaults to `true` in production | `false` (Docker) |
 | `VITE_API_URL` | Public frontend API base URL | `/api` |
 
 > Never commit `.env` files, real credentials, or JWT secrets. Never expose secrets through `VITE_*` variables.
@@ -206,6 +227,13 @@ npm run db:seed
 npm run dev:server   # http://localhost:5000
 npm run dev:client   # http://localhost:5173 (proxies /api -> localhost:5000)
 ```
+
+> **macOS note:** macOS AirPlay Receiver uses port `5000` by default. If you encounter `403 AirTunes` responses locally, start on another port:
+>
+> ```bash
+> PORT=5001 npm run dev:server
+> API_PROXY_TARGET=http://localhost:5001 npm run dev:client
+> ```
 
 ---
 
