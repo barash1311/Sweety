@@ -9,12 +9,13 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', 'client/vite.config.js'],
+    files: ['server/**/*.js', 'client/vite.config.js', 'playwright.config.js', 'e2e/**/*.js', 'scripts/**/*.js'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
       globals: {
         ...globals.node,
+        ...globals.browser,
       },
     },
     rules: {
