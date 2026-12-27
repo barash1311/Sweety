@@ -62,3 +62,28 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+      - name: Create and migrate isolated E2E database
+        env:
+          PGPASSWORD: ci_password
+          E2E_DATABASE_URL: postgresql://postgres:ci_password@localhost:5432/sweety_e2e_db
+        run: |
+          createdb -h localhost -U postgres sweety_e2e_db
+          DATABASE_URL="$E2E_DATABASE_URL" npx --workspace=server prisma migrate deploy
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        env:
+          E2E_DATABASE_URL: postgresql://postgres:ci_password@localhost:5432/sweety_e2e_db
+          E2E_JWT_SECRET: ci_only_e2e_jwt_secret_key_that_is_at_least_32_chars
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
