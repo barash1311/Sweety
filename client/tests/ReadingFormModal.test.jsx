@@ -192,4 +192,28 @@ describe('ReadingFormModal', () => {
 
     expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled();
   });
+
+  it('re-enables slots when switching to a different date in create mode', async () => {
+    const user = userEvent.setup();
+    const yesterday = shiftDate(today, -1);
+
+    render(
+      <ReadingFormModal
+        open={true}
+        defaultDate={today}
+        occupiedSlots={['MORNING_FASTING', 'AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER']}
+        onSubmitReading={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    const morningOption = screen.getByRole('option', { name: /morning \(fasting\)/i });
+    expect(morningOption).toBeDisabled();
+
+    const dateInput = screen.getByLabelText(/reading date/i);
+    await user.clear(dateInput);
+    await user.type(dateInput, yesterday);
+
+    expect(screen.getByRole('option', { name: /morning \(fasting\)/i })).not.toBeDisabled();
+  });
 });

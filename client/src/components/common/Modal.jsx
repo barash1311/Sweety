@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export function Modal({ open, title, description, onClose, children }) {
   const dialogRef = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -40,13 +41,13 @@ export function Modal({ open, title, description, onClose, children }) {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby={titleId}
         tabIndex={-1}
         className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-lg outline-none"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 id="modal-title" className="text-lg font-semibold text-slate-900">
+            <h2 id={titleId} className="text-lg font-semibold text-slate-900">
               {title}
             </h2>
             {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}

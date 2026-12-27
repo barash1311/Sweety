@@ -35,6 +35,7 @@ export function ReadingFormModal({
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(readingFormSchema),
@@ -44,6 +45,10 @@ export function ReadingFormModal({
       value: isEdit ? String(initialReading.value) : '',
     },
   });
+
+  const watchedDate = watch('readingDate');
+  const activeOccupiedSlots =
+    !isEdit && watchedDate === (defaultDate || today) ? occupiedSlots : [];
 
   useEffect(() => {
     if (open) {
@@ -116,7 +121,7 @@ export function ReadingFormModal({
           >
             {READING_SLOTS.map((slot) => {
               const occupied =
-                !isEdit && occupiedSlots.includes(slot) && slot !== defaultSlot;
+                !isEdit && activeOccupiedSlots.includes(slot) && slot !== defaultSlot;
               return (
                 <option key={slot} value={slot} disabled={occupied}>
                   {SLOT_META[slot].label}
