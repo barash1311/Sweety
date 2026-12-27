@@ -83,7 +83,6 @@ export function HistoryPage() {
         </Button>
       </div>
 
-      {/* Filters */}
       <Card className="p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
           <Input
@@ -160,7 +159,6 @@ export function HistoryPage() {
         />
       ) : (
         <Card className="overflow-hidden">
-          {/* Desktop table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-500">
@@ -222,7 +220,6 @@ export function HistoryPage() {
             </table>
           </div>
 
-          {/* Mobile cards */}
           <div className="divide-y divide-slate-100 md:hidden">
             {readings.map((item) => {
               const meta = SLOT_META[item.slot];
@@ -270,7 +267,6 @@ export function HistoryPage() {
             })}
           </div>
 
-          {/* Pagination */}
           <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 px-5 py-3 sm:flex-row">
             <p className="text-xs text-slate-500">
               Showing page <span className="font-medium text-slate-900">{pagination.page}</span> of{' '}

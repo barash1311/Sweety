@@ -15,7 +15,6 @@ export function useAuth() {
   const loginMutation = useMutation({
     mutationFn: authApi.login,
     onSuccess: (user) => {
-      // Clear any previous user's cached private data before setting the new user
       queryClient.clear();
       queryClient.setQueryData(queryKeys.me, user);
     },

@@ -93,8 +93,6 @@ export async function listReadings(userId, { from, to, page, limit }) {
     }),
   ]);
 
-  // PostgreSQL enum declaration order matches SLOT_ORDER, and we sort defensively
-  // within each date so logical slot order is always deterministic.
   records.sort((a, b) => {
     const dateDiff = b.readingDate.getTime() - a.readingDate.getTime();
     if (dateDiff !== 0) return dateDiff;

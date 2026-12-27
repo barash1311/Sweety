@@ -88,7 +88,6 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Date Navigation */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -145,7 +144,6 @@ export function DashboardPage() {
         <Spinner label="Loading readings..." />
       ) : (
         <>
-          {/* Summary Stats */}
           <section aria-label="Daily summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <SummaryStatCard label="Highest" value={daily?.highest} icon={ArrowUp} />
             <SummaryStatCard label="Lowest" value={daily?.lowest} icon={ArrowDown} />
@@ -158,7 +156,6 @@ export function DashboardPage() {
             />
           </section>
 
-          {/* Daily Slots */}
           <Card className="p-5 sm:p-6">
             <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -200,7 +197,6 @@ export function DashboardPage() {
             </div>
           </Card>
 
-          {/* Recent Readings & Quick Report Access */}
           <div className="grid gap-6 lg:grid-cols-3">
             <Card className="p-5 sm:p-6 lg:col-span-2">
               <div className="mb-4 flex items-center justify-between">

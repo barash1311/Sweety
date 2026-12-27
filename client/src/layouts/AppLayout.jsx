@@ -46,7 +46,6 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">
-      {/* Desktop sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white">
         <div className="flex h-16 items-center border-b border-slate-100 px-5">
           <BrandLogo />
@@ -84,7 +83,6 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile header */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
         <BrandLogo />
         <button
@@ -98,7 +96,6 @@ export function AppLayout() {
         </button>
       </header>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-40 bg-slate-900/30 lg:hidden"
@@ -150,7 +147,6 @@ export function AppLayout() {
         </div>
       )}
 
-      {/* Main content */}
       <main className="flex-1 lg:pl-64">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />

@@ -29,7 +29,6 @@ export function errorHandler(err, _req, res, _next) {
     return sendError(res, 403, 'ORIGIN_NOT_ALLOWED', 'Request origin is not allowed.');
   }
 
-  // Known Prisma error codes mapped without exposing internal details
   if (err?.code === 'P2002') {
     return sendError(res, 409, 'UNIQUE_CONSTRAINT', 'A record with these details already exists.');
   }

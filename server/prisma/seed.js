@@ -24,7 +24,6 @@ const DEMO_DOCTOR = {
 
 const SLOTS = ['MORNING_FASTING', 'AFTER_BREAKFAST', 'AFTER_LUNCH', 'AFTER_DINNER'];
 
-// Deterministic pseudo-random helper so repeated runs produce identical values
 function deterministicValue(seed, min, max) {
   const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
   const frac = x - Math.floor(x);
@@ -56,7 +55,6 @@ function generateSampleReadings(userId, todayStr, offset = 0) {
   const readings = [];
   const [todayYear, todayMonth, todayDay] = todayStr.split('-').map(Number);
 
-  // Previous calendar month
   const prevRange = getPreviousMonthRange(todayStr);
   const [prevYear, prevMonth] = prevRange.from.split('-').map(Number);
   const prevDays = getDaysInMonth(prevYear, prevMonth);
@@ -79,7 +77,6 @@ function generateSampleReadings(userId, todayStr, offset = 0) {
     }
   }
 
-  // Current month up to yesterday
   for (let day = 1; day < todayDay; day += 1) {
     if (day % 7 === 0) continue;
 
@@ -98,7 +95,6 @@ function generateSampleReadings(userId, todayStr, offset = 0) {
     }
   }
 
-  // Today: 3 of 4 slots recorded so demos always have an available slot to add
   const todayDbDate = toDbDate(todayStr);
   const todaySlots = [
     { slot: 'MORNING_FASTING', value: Math.max(40, Math.min(600, 96 + offset)) },
