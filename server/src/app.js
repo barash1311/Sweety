@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
 import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import readingRoutes from './routes/readingRoutes.js';
 import { verifyTrustedOrigin } from './middleware/csrfMiddleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -31,6 +32,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/readings', readingRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
