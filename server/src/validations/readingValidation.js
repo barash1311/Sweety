@@ -53,6 +53,17 @@ export const createReadingSchema = z
   })
   .strict();
 
+export const updateReadingSchema = z
+  .object({
+    readingDate: readingDateSchema.optional(),
+    slot: slotSchema.optional(),
+    value: glucoseValueSchema.optional(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'Please provide at least one field to update.',
+  });
+
 export const listReadingsQuerySchema = z
   .object({
     from: z

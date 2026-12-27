@@ -125,3 +125,84 @@ export async function getReadingById(userId, id) {
 
   return serializeReading(record);
 }
+
+export async function updateReading(userId, id, updates) {
+  const prisma = getPrisma();
+
+  const existing = await prisma.reading.findFirst({
+    where: { id, userId },
+    select: READING_SELECT,
+  });
+
+  if (!existing) {
+    throw notFound('READING_NOT_FOUND', 'Reading not found.');
+  }
+
+  const targetDateStr = updates.readingDate ?? formatDbDate(existing.readingDate);
+  const targetDbDate = toDbDate(targetDateStr);
+  const targetSlot = updates.slot ?? existing.slot;
+  const targetValue = updates.value ?? existing.value;
+
+  const dateChanged = targetDateStr !== formatDbDate(existing.readingDate);
+  const slotChanged = targetSlot !== existing.slot;
+
+  if (dateChanged || slotChanged) {
+    const othersForTargetDate = await prisma.reading.findMany({
+      where: {
+        userId,
+        readingDate: targetDbDate,
+        id: { not: id },
+      },
+      select: { slot: true },
+    });
+
+    if (dateChanged && othersForTargetDate.length >= 4) {
+      throw conflict('DAILY_LIMIT_REACHED', DAILY_LIMIT_MESSAGE);
+    }
+
+    if (othersForTargetDate.some((r) => r.slot === targetSlot)) {
+      throw conflict('DUPLICATE_READING', getDuplicateSlotMessage(targetSlot));
+    }
+  }
+
+  try {
+    const updated = await prisma.reading.update({
+      where: { id },
+      data: {
+        readingDate: targetDbDate,
+        slot: targetSlot,
+        value: targetValue,
+      },
+      select: READING_SELECT,
+    });
+    return serializeReading(updated);
+  } catch (err) {
+    if (err?.code === 'P2002') {
+      const otherCount = await prisma.reading.count({
+        where: { userId, readingDate: targetDbDate, id: { not: id } },
+      });
+      if (dateChanged && otherCount >= 4) {
+        throw conflict('DAILY_LIMIT_REACHED', DAILY_LIMIT_MESSAGE);
+      }
+      throw conflict('DUPLICATE_READING', getDuplicateSlotMessage(targetSlot));
+    }
+    throw err;
+  }
+}
+
+export async function deleteReading(userId, id) {
+  const prisma = getPrisma();
+
+  const existing = await prisma.reading.findFirst({
+    where: { id, userId },
+    select: { id: true },
+  });
+
+  if (!existing) {
+    throw notFound('READING_NOT_FOUND', 'Reading not found.');
+  }
+
+  await prisma.reading.delete({
+    where: { id },
+  });
+}
