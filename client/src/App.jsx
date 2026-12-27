@@ -9,15 +9,7 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { HistoryPage } from './pages/HistoryPage.jsx';
-
-function PagePlaceholder({ title }) {
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-      <p className="mt-1 text-sm text-slate-500">Loading view...</p>
-    </div>
-  );
-}
+import { ReportsPage } from './pages/ReportsPage.jsx';
 
 function App() {
   const queryClient = useMemo(() => createQueryClient(), []);
@@ -36,7 +28,7 @@ function App() {
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/history" element={<HistoryPage />} />
-              <Route path="/reports" element={<PagePlaceholder title="Reports" />} />
+              <Route path="/reports" element={<ReportsPage />} />
             </Route>
           </Route>
 
