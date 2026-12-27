@@ -7,6 +7,7 @@ import { ProtectedRoute } from './routes/ProtectedRoute.jsx';
 import { GuestRoute } from './routes/GuestRoute.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
 
 function PagePlaceholder({ title }) {
   return (
@@ -32,7 +33,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<PagePlaceholder title="Dashboard" />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/history" element={<PagePlaceholder title="Reading history" />} />
               <Route path="/reports" element={<PagePlaceholder title="Reports" />} />
             </Route>
