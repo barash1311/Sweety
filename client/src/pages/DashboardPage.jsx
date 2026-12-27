@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useReports } from '../hooks/useReports.js';
-import { useReadingsList } from '../hooks/useReadings.js';
+import { useReadingMutations, useReadingsList } from '../hooks/useReadings.js';
 import {
   formatAverage,
   formatLongDate,
@@ -26,26 +26,62 @@ import { Card } from '../components/common/Card.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { Alert } from '../components/common/Alert.jsx';
 import { Spinner } from '../components/common/Spinner.jsx';
+import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard.jsx';
 import { SlotCard } from '../components/dashboard/SlotCard.jsx';
+import { ReadingFormModal } from '../components/readings/ReadingFormModal.jsx';
 
-export function DashboardPage({ onOpenAdd, onOpenEdit, onOpenDelete }) {
+export function DashboardPage() {
   const { user } = useAuth();
   const today = getTodayDateString();
   const [selectedDate, setSelectedDate] = useState(today);
+  const [formState, setFormState] = useState({ open: false, mode: 'create', slot: null, reading: null });
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [actionError, setActionError] = useState('');
 
   const reportQuery = useReports(selectedDate);
   const recentQuery = useReadingsList({ page: 1, limit: 6 });
+  const { createReading, updateReading, deleteReading, isCreating, isUpdating, isDeleting } =
+    useReadingMutations();
 
   const daily = reportQuery.data?.daily;
   const readingBySlot = new Map((daily?.readings || []).map((r) => [r.slot, r]));
+  const occupiedSlots = Array.from(readingBySlot.keys());
   const recordedCount = daily?.count ?? 0;
   const firstName = user?.name?.split(' ')[0] || 'there';
   const isToday = selectedDate === today;
 
-  const handleAddClick = (slot = null) => {
-    if (onOpenAdd) {
-      onOpenAdd({ date: selectedDate, slot, existingSlots: Array.from(readingBySlot.keys()) });
+  const openAddModal = (slot = null) => {
+    setActionError('');
+    setFormState({ open: true, mode: 'create', slot, reading: null });
+  };
+
+  const openEditModal = (reading) => {
+    setActionError('');
+    setFormState({ open: true, mode: 'edit', slot: reading.slot, reading });
+  };
+
+  const closeFormModal = () => {
+    setFormState((prev) => ({ ...prev, open: false }));
+  };
+
+  const handleSubmitReading = async (payload) => {
+    if (formState.mode === 'edit' && formState.reading) {
+      await updateReading({ id: formState.reading.id, payload });
+    } else {
+      await createReading(payload);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setActionError('');
+    try {
+      await deleteReading(deleteTarget.id);
+      setDeleteTarget(null);
+    } catch (err) {
+      setActionError(err?.message || 'Unable to delete reading.');
+      setDeleteTarget(null);
     }
   };
 
@@ -89,12 +125,14 @@ export function DashboardPage({ onOpenAdd, onOpenEdit, onOpenDelete }) {
             </button>
           </div>
 
-          <Button onClick={() => handleAddClick(null)} disabled={recordedCount >= 4}>
+          <Button onClick={() => openAddModal(null)}>
             <Plus className="h-4 w-4" />
             <span>Add reading</span>
           </Button>
         </div>
       </div>
+
+      {actionError && <Alert variant="error">{actionError}</Alert>}
 
       {reportQuery.isError && (
         <Alert variant="error">
@@ -153,9 +191,9 @@ export function DashboardPage({ onOpenAdd, onOpenEdit, onOpenDelete }) {
                   key={slot}
                   slot={slot}
                   reading={readingBySlot.get(slot) || null}
-                  onAdd={(chosenSlot) => handleAddClick(chosenSlot)}
-                  onEdit={(reading) => onOpenEdit?.(reading)}
-                  onDelete={(reading) => onOpenDelete?.(reading)}
+                  onAdd={(chosenSlot) => openAddModal(chosenSlot)}
+                  onEdit={openEditModal}
+                  onDelete={(reading) => setDeleteTarget(reading)}
                 />
               ))}
             </div>
@@ -245,6 +283,31 @@ export function DashboardPage({ onOpenAdd, onOpenEdit, onOpenDelete }) {
           </div>
         </>
       )}
+
+      <ReadingFormModal
+        open={formState.open}
+        mode={formState.mode}
+        defaultDate={selectedDate}
+        defaultSlot={formState.slot}
+        occupiedSlots={occupiedSlots}
+        initialReading={formState.reading}
+        isSaving={isCreating || isUpdating}
+        onSubmitReading={handleSubmitReading}
+        onClose={closeFormModal}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete reading"
+        message={
+          deleteTarget
+            ? `Delete your ${deleteTarget.slotLabel} reading (${deleteTarget.value} mg/dL) for ${formatShortDate(deleteTarget.readingDate)}?`
+            : ''
+        }
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
