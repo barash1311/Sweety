@@ -25,7 +25,9 @@
     "test:e2e:report": "playwright show-report",
     "test:e2e:mobile": "playwright test --project=mobile-chromium",
     "db:migrate": "npm run db:migrate --workspace=server",
-    "db:seed": "npm run db:seed --workspace=server"
+    "db:seed": "npm run db:seed --workspace=server",
+    "demo:record": "node scripts/record-demo.js",
+    "demo:screenshots": "node scripts/capture-screenshots.js"
   },
   "engines": {
     "node": ">=20.0.0"
