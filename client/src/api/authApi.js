@@ -6,5 +6,15 @@ export const authApi = {
   login: (payload) =>
     apiRequest('/auth/login', { method: 'POST', body: payload }).then((res) => res.data.user),
   logout: () => apiRequest('/auth/logout', { method: 'POST' }),
-  me: () => apiRequest('/auth/me').then((res) => res.data.user),
+  me: async () => {
+    try {
+      const res = await apiRequest('/auth/me');
+      return res.data.user;
+    } catch (err) {
+      if (err?.status === 401) {
+        return null;
+      }
+      throw err;
+    }
+  },
 };
