@@ -6,6 +6,7 @@ const PUBLIC_USER_SELECT = {
   id: true,
   name: true,
   email: true,
+  role: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -26,7 +27,7 @@ export async function registerUser({ name, email, password }) {
 
   try {
     const user = await prisma.user.create({
-      data: { name, email, passwordHash },
+      data: { name, email, passwordHash, role: 'PATIENT' },
       select: PUBLIC_USER_SELECT,
     });
     const token = signAuthToken(user.id);

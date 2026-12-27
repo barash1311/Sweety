@@ -7,6 +7,7 @@ import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import readingRoutes from './routes/readingRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import doctorRoutes from './routes/doctorRoutes.js';
 import { verifyTrustedOrigin } from './middleware/csrfMiddleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/doctor', doctorRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

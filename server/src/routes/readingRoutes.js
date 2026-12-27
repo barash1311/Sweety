@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { requireAuth, requireRole } from '../middleware/authMiddleware.js';
 import { create, getById, list, remove, update } from '../controllers/readingController.js';
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('PATIENT'));
 
 router.post('/', create);
 router.get('/', list);

@@ -1,5 +1,5 @@
 import { AUTH_COOKIE_NAME, verifyAuthToken } from '../utils/auth.js';
-import { unauthorized } from '../utils/errors.js';
+import { forbidden, unauthorized } from '../utils/errors.js';
 import getPrisma from '../config/prisma.js';
 
 export async function requireAuth(req, _res, next) {
@@ -23,7 +23,7 @@ export async function requireAuth(req, _res, next) {
     const prisma = getPrisma();
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, role: true },
     });
 
     if (!user) {
@@ -35,4 +35,16 @@ export async function requireAuth(req, _res, next) {
   } catch (err) {
     return next(err);
   }
+}
+
+export function requireRole(...allowedRoles) {
+  return (req, _res, next) => {
+    if (!req.user) {
+      return next(unauthorized('UNAUTHORIZED', 'Authentication required.'));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      return next(forbidden('FORBIDDEN', 'You do not have permission to perform this action.'));
+    }
+    return next();
+  };
 }
