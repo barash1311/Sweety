@@ -9,10 +9,12 @@ import { Alert } from '../components/common/Alert.jsx';
 import { Spinner } from '../components/common/Spinner.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { ReportSummaryCard } from '../components/reports/ReportSummaryCard.jsx';
+import { MonthlyTrendChart } from '../components/reports/MonthlyTrendChart.jsx';
 
 export function ReportsPage() {
   const today = getTodayDateString();
   const [selectedDate, setSelectedDate] = useState(today);
+  const [chartMonth, setChartMonth] = useState(today.slice(0, 7));
   const query = useReports(selectedDate);
 
   const reportData = query.data;
@@ -98,6 +100,8 @@ export function ReportsPage() {
               </div>
             )}
           </Card>
+
+          <MonthlyTrendChart month={chartMonth} onMonthChange={setChartMonth} />
         </>
       )}
     </div>

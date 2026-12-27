@@ -30,6 +30,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard.jsx';
 import { SlotCard } from '../components/dashboard/SlotCard.jsx';
 import { ReadingFormModal } from '../components/readings/ReadingFormModal.jsx';
+import { MonthlyTrendChart } from '../components/reports/MonthlyTrendChart.jsx';
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -281,6 +282,8 @@ export function DashboardPage() {
               </Link>
             </Card>
           </div>
+
+          <MonthlyTrendChart month={selectedDate.slice(0, 7)} title="Monthly trend overview" />
         </>
       )}
 

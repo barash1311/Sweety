@@ -168,4 +168,46 @@ describe('Reports API', () => {
     const res = await request(app).get('/api/reports?date=2026-02-30').set('Cookie', cookies);
     expect(res.status).toBe(400);
   });
+
+  it('returns monthly trends with null gaps and correct month boundaries', async () => {
+    const { cookies } = await registerAndGetCookie(app);
+
+    await request(app)
+      .post('/api/readings')
+      .set('Cookie', cookies)
+      .send({ readingDate: '2026-10-02', slot: 'MORNING_FASTING', value: 94 });
+    await request(app)
+      .post('/api/readings')
+      .set('Cookie', cookies)
+      .send({ readingDate: '2026-10-02', slot: 'AFTER_LUNCH', value: 142 });
+
+    const res = await request(app).get('/api/reports/trends?month=2026-10').set('Cookie', cookies);
+    expect(res.status).toBe(200);
+    expect(res.body.data.month).toBe('2026-10');
+    expect(res.body.data.from).toBe('2026-10-01');
+    expect(res.body.data.to).toBe('2026-10-31');
+    expect(res.body.data.totalReadings).toBe(2);
+    expect(res.body.data.series).toHaveLength(31);
+    expect(res.body.data.series[0]).toEqual({
+      date: '2026-10-01',
+      day: 1,
+      MORNING_FASTING: null,
+      AFTER_BREAKFAST: null,
+      AFTER_LUNCH: null,
+      AFTER_DINNER: null,
+    });
+    expect(res.body.data.series[1]).toEqual({
+      date: '2026-10-02',
+      day: 2,
+      MORNING_FASTING: 94,
+      AFTER_BREAKFAST: null,
+      AFTER_LUNCH: 142,
+      AFTER_DINNER: null,
+    });
+
+    const badMonth = await request(app)
+      .get('/api/reports/trends?month=2026-13')
+      .set('Cookie', cookies);
+    expect(badMonth.status).toBe(400);
+  });
 });
