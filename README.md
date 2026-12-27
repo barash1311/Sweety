@@ -10,21 +10,29 @@ Sweety allows users to securely record up to four blood glucose readings per cal
 
 ## Screenshots
 
-| Login | Dashboard |
+| Login | Registration |
 | --- | --- |
-| ![Login screen](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Login screen](docs/screenshots/01-login.png) | ![Registration screen](docs/screenshots/02-registration.png) |
 
-| Add Reading | Validation Error |
+| Patient Dashboard | Add Reading |
 | --- | --- |
-| ![Add reading modal](docs/screenshots/03-add-reading.png) | ![Validation error](docs/screenshots/04-validation.png) |
+| ![Patient dashboard](docs/screenshots/03-patient-dashboard.png) | ![Add reading modal](docs/screenshots/04-add-reading.png) |
 
-| Reading History | Reports |
+| Validation Error | Reading History |
 | --- | --- |
-| ![Reading history](docs/screenshots/05-reading-history.png) | ![Reports](docs/screenshots/06-reports.png) |
+| ![Validation error](docs/screenshots/05-validation-error.png) | ![Reading history](docs/screenshots/06-reading-history.png) |
 
-| Monthly Trends | Mobile Dashboard (375px) |
+| Reports | Monthly Trends |
 | --- | --- |
-| ![Monthly trends chart](docs/screenshots/07-monthly-trends.png) | ![Mobile dashboard](docs/screenshots/08-mobile-dashboard.png) |
+| ![Reports](docs/screenshots/07-reports.png) | ![Monthly trends chart](docs/screenshots/08-monthly-trends.png) |
+
+| Doctor Dashboard | Doctor Read-Only Patient Report |
+| --- | --- |
+| ![Doctor dashboard](docs/screenshots/09-doctor-dashboard.png) | ![Doctor patient report](docs/screenshots/10-doctor-patient-report.png) |
+
+| Mobile Dashboard (390×844) | Mobile Reports (390×844) |
+| --- | --- |
+| ![Mobile dashboard](docs/screenshots/11-mobile-dashboard.png) | ![Mobile reports](docs/screenshots/12-mobile-reports.png) |
 
 ---
 
@@ -237,36 +245,68 @@ npm run dev:client   # http://localhost:5173 (proxies /api -> localhost:5000)
 
 ---
 
-## Demo Credentials
+## Role Permissions
 
-For local demonstration only:
+| Capability | `PATIENT` | `DOCTOR` |
+| --- | :---: | :---: |
+| Public self-registration | Yes | No (seed/admin only) |
+| Create, edit, delete own readings | Yes | No (`403`) |
+| View own history, reports, and trends | Yes | No |
+| List explicitly assigned patients | No (`403`) | Yes |
+| View reports & trends for assigned patients | No (`403`) | Yes (read-only) |
+| View unassigned patient reports | No | No (`404`) |
+| Self-assign patients | No | No (prevented by API & DB `CHECK`) |
 
-- **Name:** Demo User
-- **Email:** `demo@sweety.example`
-- **Password:** `SweetyDemo123!`
-
-Running `npm run db:seed` multiple times will not duplicate rows and will not overwrite unrelated users' data.
+> Doctor accounts and patient assignments are created exclusively via the controlled seed script (`server/prisma/seed.js`). Public registration always assigns `role: 'PATIENT'` and rejects any client-supplied role field.
 
 ---
 
-## Running Tests & Quality Checks
+## Demo Credentials
+
+For local demonstration only (blocked when `NODE_ENV=production`):
+
+| Role | Name | Email | Password | Assigned to Doctor? |
+| --- | --- | --- | --- | --- |
+| `PATIENT` | Demo User | `demo@sweety.example` | `SweetyDemo123!` | Yes |
+| `PATIENT` | Aarav Patel | `patient2@sweety.example` | `SweetyDemo123!` | Yes |
+| `PATIENT` | Meera Nair | `patient3@sweety.example` | `SweetyDemo123!` | No (isolation demo) |
+| `DOCTOR` | Dr. Priya Verma | `doctor@sweety.example` | `SweetyDoctor123!` | — |
+
+Running `npm run db:seed` multiple times will not duplicate users, readings, or assignments, and will not overwrite unrelated users' data.
+
+---
+
+## Running Tests, Screenshots & Demo Recording
 
 ```bash
-# ESLint across client and server
+# ESLint across client, server, e2e, and scripts
 npm run lint
 
-# All backend + frontend tests
-npm test
-
-# Backend integration & unit tests (against isolated TEST_DATABASE_URL)
+# Backend integration & unit tests (35 tests against sweety_test_db)
 npm run test:server
 
-# Frontend React Testing Library tests
+# Frontend React Testing Library tests (15 tests)
 npm run test:client
+
+# Playwright end-to-end tests (15 tests against isolated sweety_e2e_db)
+npm run test:e2e
+npm run test:e2e:headed
+npm run test:e2e:ui
+npm run test:e2e:mobile
+npm run test:e2e:report
 
 # Production frontend build
 npm run build
+
+# Regenerate all 12 screenshots (with dev servers running)
+npm run demo:screenshots
+
+# Record & export Sweety_Product_Demo.mp4 via Playwright + FFmpeg (gitignored)
+npm run demo:record
 ```
+
+### Why Redis & BullMQ Were Deferred
+For a single-instance personal glucose tracker with synchronous PostgreSQL aggregations, adding Redis or BullMQ would add operational complexity without solving a real requirement. Both can be introduced later if multi-instance rate limiting, email reminders, or background PDF report exports are needed.
 
 ---
 
